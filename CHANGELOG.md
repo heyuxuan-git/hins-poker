@@ -2,6 +2,13 @@
 
 All notable changes to **hin's poker**.
 
+## v7.13 — 2026-11-25
+
+### Changed
+- Larger letter avatars (54px) on mobile portrait; gray bg + white initial
+- Turn countdown: gold ring on current seat + black pie wedge inside avatar shrinks over time
+- Hide old bottom numeric timer bar (avatar pie is the countdown)
+
 ## v7.12 — 2026-11-25
 
 ### Changed
