@@ -122,6 +122,23 @@ let lastState = null;
 let raiseTarget = 40;
 let currentRaiseBtn = null;
 let currentRaiseBb = 20;
+let toastTimer = 0;
+
+/** Toast: show briefly then auto-hide (keeps top chrome from sticking around). */
+function setToastMessage(msg) {
+  if (!toastEl) return;
+  const text = msg || '';
+  if (toastEl.textContent !== text) toastEl.textContent = text;
+  window.clearTimeout(toastTimer);
+  if (!text) {
+    toastEl.classList.add('is-gone');
+    return;
+  }
+  toastEl.classList.remove('is-gone');
+  toastTimer = window.setTimeout(() => {
+    toastEl.classList.add('is-gone');
+  }, 4200);
+}
 
 /** Cached DOM per seat so we never wipe/rebuild on every action */
 const seatCache = new Map();
@@ -730,7 +747,7 @@ function render(state) {
   if (feltBlindsEl && feltBlindsEl.textContent !== blindsText) feltBlindsEl.textContent = blindsText;
 
   const msg = state.message || '';
-  if (toastEl.textContent !== msg) toastEl.textContent = msg;
+  setToastMessage(msg);
 
   renderBoard(state.community || []);
 
@@ -1173,8 +1190,39 @@ function buildInviteUrl(code) {
 function showInvite(code) {
   const url = buildInviteUrl(code);
   lobbyInvite.hidden = false;
+  lobbyInvite.style.display = '';
   inviteLinkEl.value = url;
-  setLobbyStatus(`房间 ${code} · 链接已备好`);
+  setLobbyStatus(`房间 ${code} · 把下面整条链接发给朋友（含服务器，勿用旧开黑链）`);
+}
+
+/** Human-readable multiplayer connect failure (Plan A / missing ?ws=). */
+function multiplayerConnectError(err) {
+  const raw = (err && err.message) || '';
+  const ws = (() => {
+    try {
+      return currentWsUrl();
+    } catch {
+      return '';
+    }
+  })();
+  const hasExplicitWs = new URLSearchParams(location.search).has('ws');
+  const looksLocal = /localhost|127\.0\.0\.1/.test(ws);
+  const isGhPages = /github\.io$/.test(location.hostname);
+
+  if (!hasExplicitWs && isGhPages && !looksLocal) {
+    return (
+      '连不上联机服务。请在电脑运行 ./start-lobby.sh，' +
+      '再打开终端打印的带 ?ws=wss://… 的开黑链接；' +
+      '或在「服务器」里填写朋友发来的地址。'
+    );
+  }
+  if (/超时|timeout/i.test(raw)) {
+    return '连接超时：服务器未启动或地址不对。确认 start-lobby.sh 仍在运行，并用最新开黑链接。';
+  }
+  if (/无法连接|failed|ECONN/i.test(raw)) {
+    return '无法连接房间服务：请检查 ?ws= 地址，或让房主重新运行 ./start-lobby.sh 并发新链接。';
+  }
+  return raw || '无法连接联机服务器，请检查服务器地址';
 }
 
 /* Single-screen lobby: solo / room mode switch */
@@ -1309,7 +1357,7 @@ btnCreate.addEventListener('click', async () => {
     await connectAs('host');
   } catch (err) {
     setBusy(false);
-    showLobbyError(err.message || '无法连接联机服务器，请检查服务器地址');
+    showLobbyError(multiplayerConnectError(err));
     net = null;
   }
 });
@@ -1333,7 +1381,7 @@ btnJoin.addEventListener('click', async () => {
     await connectAs('guest', code);
   } catch (err) {
     setBusy(false);
-    showLobbyError(err.message || '无法连接联机服务器，请检查服务器地址');
+    showLobbyError(multiplayerConnectError(err));
     net = null;
   }
 });
@@ -1445,7 +1493,13 @@ function handleNetMessage(msg) {
     if (document.getElementById('game-app')?.hidden === false && mode === 'guest') {
       showLobby();
     }
-    showLobbyError(msg.message || '出错了');
+    let m = msg.message || '出错了';
+    if (/房间不存在/.test(m)) {
+      m = '房间不存在或已结束：请让房主用最新邀请链接重建房间';
+    } else if (/已满|没有空位/.test(m)) {
+      m = '房间已满（6 人）：请等下一局或换房';
+    }
+    showLobbyError(m);
     return;
   }
 
