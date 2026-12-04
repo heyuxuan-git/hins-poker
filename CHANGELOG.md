@@ -2,6 +2,13 @@
 
 All notable changes to **hin's poker**.
 
+## v8.1 — 2026-11-25
+
+### Changed
+- Top title + tools bars: no white fill/border (transparent over felt)
+- Tool chips: dark glass for contrast
+- Action dock: remove white top hairline; dark gradient instead of white glass
+
 ## v8.0 — 2026-11-25
 
 ### Changed
