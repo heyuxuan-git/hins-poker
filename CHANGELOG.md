@@ -2,6 +2,14 @@
 
 All notable changes to **hin's poker**.
 
+## v7.15 — 2026-11-25
+
+### Changed
+- Pie countdown as ring behind avatar (clockwise, linear; letter stays readable)
+- Action dock shorter (auto height, max 34vh) — more felt for the table
+- Coach tip floats semi-transparent above the dock
+- Four action buttons → pill shape, same colors, more compact
+
 ## v7.14 — 2026-11-25
 
 ### Fixed
