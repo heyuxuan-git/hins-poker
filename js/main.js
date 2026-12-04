@@ -608,17 +608,13 @@ function renderActions(state) {
       if (amount < sliderMin) continue;
       const b = document.createElement('button');
       b.type = 'button';
-      const dup = seenAmounts.has(amount) || amountCount.get(amount) > 1;
-      b.className = 'quick-btn' + (dup ? ' is-dup' : '');
+      // First of each unique amount stays clickable; later duplicates disable
+      const isLaterDup = seenAmounts.has(amount);
+      b.className = 'quick-btn' + (isLaterDup ? ' is-dup' : '');
       b.textContent = p.label;
-      if (dup && seenAmounts.has(amount)) {
-        b.disabled = true;
-      } else if (dup) {
-        // first of a duplicate pair stays clickable; later ones disable
-        b.disabled = false;
-      }
+      b.disabled = isLaterDup;
       seenAmounts.add(amount);
-      if (!b.disabled) {
+      if (!isLaterDup) {
         b.addEventListener('click', () => {
           raiseTarget = clampRaise(amount);
           raiseSlider.value = String(raiseTarget);
