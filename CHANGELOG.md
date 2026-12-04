@@ -2,6 +2,14 @@
 
 All notable changes to **hin's poker**.
 
+## v8.0 — 2026-11-25
+
+### Changed
+- Quick-raise chips: all always clickable (bet sizing convenience)
+- Countdown: black fan ON avatar, clockwise from 12 o'clock, linear shrink
+- Table watermark → `hin's hold'em 0.5bb/1bb`
+- Version badge v8.0
+
 ## v7.16 — 2026-11-25
 
 ### Fixed
