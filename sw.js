@@ -1,12 +1,12 @@
-/* hin's poker PWA service worker — v7.14
+/* hin's poker PWA service worker — v7.15
    Navigations: network-first (always fresh HTML)
    Static assets: cache-first with background update */
-const CACHE = 'hin-poker-v714';
+const CACHE = 'hin-poker-v715';
 const ASSETS = [
   './',
   './index.html',
-  './css/style.css?v=v7.14',
-  './js/main.js?v=v7.14',
+  './css/style.css?v=v7.15',
+  './js/main.js?v=v7.15',
   './js/game.js',
   './js/deck.js',
   './js/evaluator.js',
