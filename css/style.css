@@ -1135,7 +1135,7 @@ body.mode-game .coach-tip {
 }
 
 .table::after {
-  content: "HIN'S POKER";
+  content: "hin's hold'em 0.5bb/1bb";
   position: absolute;
   left: 50%;
   top: 48%;
@@ -4443,7 +4443,7 @@ body.mode-game .table::before {
 }
 
 body.mode-game .table::after {
-  content: "HIN'S POKER" !important;
+  content: "hin's hold'em 0.5bb/1bb" !important;
   color: rgba(255, 255, 255, 0.08) !important;
   font-size: clamp(16px, 3vw, 28px) !important;
   letter-spacing: 0.4em !important;
@@ -7103,4 +7103,77 @@ body.mode-game .seat {
   body.mode-game .action-bar .quick-raises {
     pointer-events: auto !important;
   }
+}
+
+/* =========================================================
+   v8.0 — Fan countdown ON avatar (clockwise shrink) ·
+   all quick-raise chips always clickable
+   ========================================================= */
+
+/* Black pie covers avatar; shrinks clockwise from 12 o'clock */
+.avatar-pie {
+  inset: 0 !important;
+  z-index: 2 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+  background: conic-gradient(
+    from 0deg,
+    rgba(0, 0, 0, 0.78) 0deg,
+    rgba(0, 0, 0, 0.78) var(--pie-deg, 360deg),
+    rgba(0, 0, 0, 0) var(--pie-deg, 360deg)
+  ) !important;
+  transition: opacity 0.12s linear !important;
+}
+
+.avatar-pie.is-on {
+  opacity: 1 !important;
+}
+
+.avatar-pie.is-urgent {
+  background: conic-gradient(
+    from 0deg,
+    rgba(90, 8, 8, 0.86) 0deg,
+    rgba(90, 8, 8, 0.86) var(--pie-deg, 360deg),
+    rgba(0, 0, 0, 0) var(--pie-deg, 360deg)
+  ) !important;
+}
+
+/* Letter stays readable above the fan */
+.avatar.avatar-letter {
+  z-index: 1 !important;
+}
+
+.avatar.avatar-letter .avatar-initial {
+  z-index: 3 !important;
+  position: relative !important;
+}
+
+/* Gold turn ring outside the fan */
+body.mode-game .seat.current .avatar.avatar-letter,
+body.mode-game .seat.thinking .avatar.avatar-letter {
+  border-color: #f0c14a !important;
+  box-shadow:
+    0 0 0 3px #f0c14a,
+    0 0 14px 3px rgba(240, 193, 74, 0.5) !important;
+}
+
+/* Every quick-raise chip is clickable */
+body.mode-game .quick-btn,
+body.mode-game .quick-btn:disabled,
+body.mode-game .quick-btn.is-dup {
+  opacity: 1 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  disabled: false;
+}
+
+body.mode-game .quick-btn:disabled {
+  opacity: 1 !important;
+}
+
+body.mode-game .action-bar,
+body.mode-game .action-bar > * {
+  pointer-events: auto !important;
 }
