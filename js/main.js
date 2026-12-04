@@ -596,33 +596,20 @@ function renderActions(state) {
     ];
     quickRaisesEl.hidden = false;
     quickRaisesEl.innerHTML = '';
-    const amountCount = new Map();
     const resolved = presets.map((p) => ({ ...p, amount: clampRaise(p.amount) }));
-    for (const p of resolved) {
-      if (p.amount < sliderMin) continue;
-      amountCount.set(p.amount, (amountCount.get(p.amount) || 0) + 1);
-    }
-    const seenAmounts = new Set();
     for (const p of resolved) {
       const amount = p.amount;
       if (amount < sliderMin) continue;
       const b = document.createElement('button');
       b.type = 'button';
-      // First of each unique amount stays clickable; later duplicates disable
-      const isLaterDup = seenAmounts.has(amount);
-      b.className = 'quick-btn' + (isLaterDup ? ' is-dup' : '');
+      b.className = 'quick-btn';
       b.textContent = p.label;
-      b.disabled = isLaterDup;
-      seenAmounts.add(amount);
-      if (!isLaterDup) {
-        b.addEventListener('click', () => {
-          raiseTarget = clampRaise(amount);
-          raiseSlider.value = String(raiseTarget);
-          paintRaiseBb(raiseTarget);
-        });
-      } else {
-        b.title = '与其他快捷金额相同';
-      }
+      // Always clickable — convenience presets, even if amounts collide
+      b.addEventListener('click', () => {
+        raiseTarget = clampRaise(amount);
+        raiseSlider.value = String(raiseTarget);
+        paintRaiseBb(raiseTarget);
+      });
       quickRaisesEl.appendChild(b);
     }
 
@@ -730,7 +717,7 @@ function clearAvatarPies() {
   }
 }
 
-/** Pie countdown on current player's avatar (black wedge shrinks with time). */
+/** Pie countdown on current player's avatar (black wedge shrinks clockwise). */
 function updateAvatarPie(state) {
   const show =
     state.phase === 'preflop' ||
@@ -748,11 +735,16 @@ function updateAvatarPie(state) {
   const ratio = total > 0 ? Math.max(0, Math.min(1, left / total)) : 0;
   const deg = ratio * 360;
 
-  const current = state.players.find((p) => p.id === state.currentPlayer || p.isCurrent);
-  const seatEl = current ? seatEls[current.seat] : null;
+  // Prefer DOM current seat (layout class) — more reliable than seat key
+  let seatEl = document.querySelector('.seat.current');
+  if (!seatEl) {
+    const current = state.players.find((p) => p.id === state.currentPlayer || p.isCurrent);
+    seatEl = current ? seatEls[current.seat] : null;
+  }
 
   for (const el of Object.values(seatEls)) {
-    const pie = el?.querySelector('.avatar-pie');
+    if (!el) continue;
+    const pie = el.querySelector('.avatar-pie');
     if (!pie) continue;
     if (el === seatEl) {
       pie.classList.add('is-on');
