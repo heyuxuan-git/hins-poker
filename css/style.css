@@ -7249,3 +7249,64 @@ body.mode-game .action-bar > * {
     background: rgba(255, 255, 255, 0.92) !important;
   }
 }
+
+/* =========================================================
+   v8.2 — Status bar = Macau felt green (same as table)
+   ========================================================= */
+html,
+html body {
+  background-color: #046a38 !important;
+}
+
+body.mode-game,
+html.mode-game,
+html.mode-game body {
+  --status-bar-bg: #046a38 !important;
+  background-color: #046a38 !important;
+}
+
+/* Solid green under notch / translucent status bar */
+body::before {
+  background: #046a38 !important;
+  height: env(safe-area-inset-top, 0px) !important;
+}
+
+body.mode-game::before {
+  background: #046a38 !important;
+  height: max(env(safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) !important;
+}
+
+/* Top bar paints green into the status-bar band (black-translucent) */
+body.mode-game .topbar {
+  background: #046a38 !important;
+  border-bottom: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(40px + env(safe-area-inset-top, 0px)) !important;
+}
+
+body.mode-game .topbar .brand-title,
+body.mode-game .topbar .brand-ver {
+  color: #f3f7f5 !important;
+  text-shadow: none !important;
+}
+
+body.mode-game .topbar .brand-mark {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  color: #fff !important;
+}
+
+/* Tools float on green without a white strip */
+body.mode-game .float-tools {
+  background: transparent !important;
+  border-bottom: none !important;
+}
+
+/* Stage / app keep felt green up to the top */
+body.mode-game .stage,
+body.mode-game .game-layout,
+body.mode-game .app {
+  background-color: #046a38 !important;
+}
