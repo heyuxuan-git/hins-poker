@@ -2,6 +2,14 @@
 
 All notable changes to **hin's poker**.
 
+## v7.12 — 2026-11-25
+
+### Changed
+- Action dock fixed height (waiting vs raise never changes glass height)
+- Toast auto-hides after ~4s
+- Multiplayer errors explain start-lobby.sh / ?ws=; invite copy stresses full link
+- Room full / not found messages clarified
+
 ## v7.11 — 2026-11-25
 
 ### Fixed
