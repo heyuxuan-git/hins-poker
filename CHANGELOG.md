@@ -2,6 +2,13 @@
 
 All notable changes to **hin's poker**.
 
+## v7.16 — 2026-11-25
+
+### Fixed
+- Quick-raise: first of each amount clickable again (was disabling all dups including first)
+- Explicit pointer-events on quick buttons / action bar
+- Countdown: outer ring on top of avatar, clockwise linear shrink, no clip
+
 ## v7.15 — 2026-11-25
 
 ### Changed
