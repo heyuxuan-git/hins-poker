@@ -596,21 +596,37 @@ function renderActions(state) {
     ];
     quickRaisesEl.hidden = false;
     quickRaisesEl.innerHTML = '';
+    const amountCount = new Map();
+    const resolved = presets.map((p) => ({ ...p, amount: clampRaise(p.amount) }));
+    for (const p of resolved) {
+      if (p.amount < sliderMin) continue;
+      amountCount.set(p.amount, (amountCount.get(p.amount) || 0) + 1);
+    }
     const seenAmounts = new Set();
-    for (const p of presets) {
-      const amount = clampRaise(p.amount);
+    for (const p of resolved) {
+      const amount = p.amount;
       if (amount < sliderMin) continue;
-      if (seenAmounts.has(amount)) continue;
-      seenAmounts.add(amount);
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'quick-btn';
+      const dup = seenAmounts.has(amount) || amountCount.get(amount) > 1;
+      b.className = 'quick-btn' + (dup ? ' is-dup' : '');
       b.textContent = p.label;
-      b.addEventListener('click', () => {
-        raiseTarget = clampRaise(amount);
-        raiseSlider.value = String(raiseTarget);
-        paintRaiseBb(raiseTarget);
-      });
+      if (dup && seenAmounts.has(amount)) {
+        b.disabled = true;
+      } else if (dup) {
+        // first of a duplicate pair stays clickable; later ones disable
+        b.disabled = false;
+      }
+      seenAmounts.add(amount);
+      if (!b.disabled) {
+        b.addEventListener('click', () => {
+          raiseTarget = clampRaise(amount);
+          raiseSlider.value = String(raiseTarget);
+          paintRaiseBb(raiseTarget);
+        });
+      } else {
+        b.title = '与其他快捷金额相同';
+      }
       quickRaisesEl.appendChild(b);
     }
 
