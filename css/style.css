@@ -7177,3 +7177,75 @@ body.mode-game .action-bar,
 body.mode-game .action-bar > * {
   pointer-events: auto !important;
 }
+
+/* =========================================================
+   v8.1 — Immersive chrome: no white bars, no dock hairline
+   ========================================================= */
+@media (max-width: 820px) and (orientation: portrait) {
+  /* Top title: fully transparent over felt */
+  body.mode-game .topbar {
+    background: transparent !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  body.mode-game .topbar .brand-title,
+  body.mode-game .topbar .brand-ver {
+    color: #f3f7f5 !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  body.mode-game .topbar .brand-mark {
+    background: rgba(255, 255, 255, 0.2) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  }
+
+  /* Tools strip: fully transparent */
+  body.mode-game .float-tools {
+    background: transparent !important;
+    border-bottom: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Tool chips: dark glass so they read on green without a white bar */
+  body.mode-game .float-tools .btn-ghost {
+    background: rgba(8, 24, 16, 0.45) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    color: #f3f7f5 !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+
+  /* Bottom dock: no white hairline; glass only near buttons */
+  body.mode-game .action-bar {
+    border-top: none !important;
+    background: linear-gradient(
+      to top,
+      rgba(6, 28, 18, 0.55) 0%,
+      rgba(6, 28, 18, 0.28) 45%,
+      rgba(6, 28, 18, 0) 100%
+    ) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  body.mode-game .action-bar .waiting {
+    color: rgba(255, 255, 255, 0.82) !important;
+    background: transparent !important;
+  }
+
+  body.mode-game .quick-btn {
+    background: rgba(255, 255, 255, 0.9) !important;
+  }
+
+  body.mode-game .raise-amount {
+    background: rgba(255, 255, 255, 0.92) !important;
+  }
+}
