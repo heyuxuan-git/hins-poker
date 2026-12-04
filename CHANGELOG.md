@@ -2,6 +2,14 @@
 
 All notable changes to **hin's poker**.
 
+## v7.14 — 2026-11-25
+
+### Fixed
+- Coach tip moved into action dock (no longer covers pot / bottom seats)
+- Bottom seats clear of fixed dock (`bottom: dock + 14px`)
+- Dock keeps fixed height but glass fades at top (less empty slab)
+- Quick-raise: show all labels; duplicate amounts disabled not hidden
+
 ## v7.13 — 2026-11-25
 
 ### Changed
