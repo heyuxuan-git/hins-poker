@@ -2,6 +2,13 @@
 
 All notable changes to **hin's poker**.
 
+## v8.2 — 2026-11-25
+
+### Changed
+- System status bar band matches Macau felt green (`#046a38`)
+- Game top bar solid green under translucent status bar; tools stay transparent
+- theme-color defaults to felt green
+
 ## v8.1 — 2026-11-25
 
 ### Changed
