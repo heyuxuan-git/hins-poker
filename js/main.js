@@ -268,6 +268,7 @@ function ensureSeatScaffold(el) {
         <div class="avatar-glow"></div>
         <div class="avatar avatar-letter" data-tone="0" role="img" aria-label="">
           <span class="avatar-initial"></span>
+          <span class="avatar-pie" aria-hidden="true"></span>
         </div>
         <span class="online-dot" title="在线" hidden></span>
         <span class="dealer-btn" title="庄家" hidden>D</span>
@@ -294,6 +295,7 @@ function ensureSeatScaffold(el) {
     cards: el.querySelector('.seat-cards'),
     avatar: el.querySelector('.avatar'),
     initial: el.querySelector('.avatar-initial'),
+    pie: el.querySelector('.avatar-pie'),
     onlineDot: el.querySelector('.online-dot'),
     name: el.querySelector('.player-name-text'),
     aiTag: el.querySelector('.ai-tag'),
@@ -706,28 +708,55 @@ function renderWinBanner(state) {
   winBannerSlot.appendChild(wrap);
 }
 
-function updateActionTimer(state) {
+function clearAvatarPies() {
+  for (const el of Object.values(seatEls)) {
+    const pie = el?.querySelector('.avatar-pie');
+    if (pie) {
+      pie.classList.remove('is-on');
+      pie.style.setProperty('--pie-deg', '360deg');
+    }
+  }
+}
+
+/** Pie countdown on current player's avatar (black wedge shrinks with time). */
+function updateAvatarPie(state) {
   const show =
     state.phase === 'preflop' ||
     state.phase === 'flop' ||
     state.phase === 'turn' ||
     state.phase === 'river';
-  if (!show || !state.actionDeadline) {
-    actionTimerEl.hidden = true;
+
+  if (!show || !state.actionDeadline || state.currentPlayer == null) {
+    clearAvatarPies();
     return;
   }
+
   const left = Math.max(0, state.actionDeadline - Date.now());
-  const secs = Math.ceil(left / 1000);
-  if (actionTimerNum.textContent !== String(secs)) {
-    actionTimerNum.textContent = String(secs);
-  }
   const total = state.actionTimeoutMs || 30000;
-  const ratio = left / total;
-  actionTimerFill.style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`;
-  const urgent = secs <= 8;
-  actionTimerNum.classList.toggle('urgent', urgent);
-  actionTimerFill.classList.toggle('urgent', urgent);
-  actionTimerEl.hidden = false;
+  const ratio = total > 0 ? Math.max(0, Math.min(1, left / total)) : 0;
+  const deg = ratio * 360;
+
+  const current = state.players.find((p) => p.id === state.currentPlayer || p.isCurrent);
+  const seatEl = current ? seatEls[current.seat] : null;
+
+  for (const el of Object.values(seatEls)) {
+    const pie = el?.querySelector('.avatar-pie');
+    if (!pie) continue;
+    if (el === seatEl) {
+      pie.classList.add('is-on');
+      pie.style.setProperty('--pie-deg', `${deg}deg`);
+      pie.classList.toggle('is-urgent', left <= 8000);
+    } else {
+      pie.classList.remove('is-on', 'is-urgent');
+      pie.style.setProperty('--pie-deg', '360deg');
+    }
+  }
+}
+
+function updateActionTimer(state) {
+  // Avatar pie replaces the old bottom timer bar
+  updateAvatarPie(state);
+  actionTimerEl.hidden = true;
 }
 
 function render(state) {
