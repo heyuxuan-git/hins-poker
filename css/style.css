@@ -7676,3 +7676,108 @@ body.mode-game .action-timer {
 body.mode-game .action-timer-num {
   color: #fff !important;
 }
+
+/* =========================================================
+   v8.4 — Kill dark oval table · tools fit · toast clear
+   Later !important rules had restored .table gradient/radius.
+   ========================================================= */
+
+/* Always: no oval table chrome on the game felt */
+body.mode-game .table-rail,
+body.mode-game .table-rail::before,
+body.mode-game .table-rail::after {
+  display: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+body.mode-game .table {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  border: none !important;
+}
+
+body.mode-game .table::before {
+  display: none !important;
+}
+
+body.mode-game .table::after {
+  content: "hin's hold'em 0.5bb/1bb" !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
+  z-index: 0 !important;
+}
+
+body.mode-game .felt-pattern {
+  opacity: 0.12 !important;
+  border-radius: 0 !important;
+  inset: 0 !important;
+}
+
+@media (min-width: 768px) {
+  /* Tools: pin inside viewport, smaller if needed */
+  body.mode-game .float-tools {
+    top: 10px !important;
+    right: 10px !important;
+    left: auto !important;
+    bottom: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    width: auto !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    justify-content: flex-end !important;
+    padding: 4px !important;
+    gap: 5px !important;
+  }
+
+  body.mode-game .float-tools .btn-ghost {
+    flex: 0 0 auto !important;
+    min-height: 30px !important;
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+  }
+
+  /* Toast: below tools, fully visible, not under table chrome */
+  body.mode-game .toast {
+    top: 52px !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translateX(-50%) !important;
+    z-index: 45 !important;
+    max-width: min(80%, 480px) !important;
+    background: rgba(6, 28, 18, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #f3f7f5 !important;
+    padding: 8px 16px !important;
+    font-size: 13px !important;
+    border-radius: 999px !important;
+    text-align: center !important;
+    pointer-events: none !important;
+  }
+
+  /* Board / pot sit on plain green — stronger contrast */
+  body.mode-game .board .card-slot {
+    background: rgba(0, 0, 0, 0.32) !important;
+    border: 1px dashed rgba(255, 255, 255, 0.35) !important;
+  }
+
+  body.mode-game .pot {
+    background: rgba(2, 22, 14, 0.9) !important;
+    border: 1px solid rgba(240, 193, 74, 0.55) !important;
+  }
+
+  body.mode-game .pot-amount {
+    color: #f5e6b8 !important;
+  }
+
+  body.mode-game .felt-meta {
+    color: rgba(255, 255, 255, 0.45) !important;
+    z-index: 2 !important;
+  }
+}
