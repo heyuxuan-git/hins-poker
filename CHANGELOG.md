@@ -2,6 +2,16 @@
 
 All notable changes to **hin's poker**.
 
+## v8.3 — 2026-11-25
+
+### Fixed (desktop / landscape)
+- Tools row no longer overflows viewport; room-meta hidden (blinds on felt)
+- Action timer: compact dark pill (not full-width white bar)
+- Bottom dock unified: timer + quick + slider + pill buttons centered
+- Pot / empty board slots contrast on green felt
+- Seat plates light text on dark glass; status pills colored
+- Seat ring and board size tuned for wide screens
+
 ## v8.2 — 2026-11-25
 
 ### Changed
