@@ -7310,3 +7310,369 @@ body.mode-game .game-layout,
 body.mode-game .app {
   background-color: #046a38 !important;
 }
+
+/* =========================================================
+   v8.3 — Desktop / landscape polish
+   Tools fit · timer compact · unified bottom dock ·
+   pot/board contrast · plates readable on felt
+   ========================================================= */
+@media (min-width: 768px) {
+  /* Tools: never overflow the viewport */
+  body.mode-game .float-tools {
+    top: 12px !important;
+    right: 12px !important;
+    left: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    width: auto !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    z-index: 40 !important;
+  }
+
+  /* Blinds live on felt-meta — hide duplicate room-meta chip */
+  body.mode-game .float-tools .room-meta {
+    display: none !important;
+  }
+
+  body.mode-game .float-tools .btn-ghost {
+    min-height: 32px !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    background: rgba(8, 24, 16, 0.5) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    color: #f3f7f5 !important;
+    box-shadow: none !important;
+  }
+
+  /* Toast: dark pill, not a wide white slab */
+  body.mode-game .toast {
+    top: 56px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    max-width: min(70%, 420px) !important;
+    padding: 8px 16px !important;
+    font-size: 13px !important;
+    background: rgba(6, 28, 18, 0.82) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #f3f7f5 !important;
+    border-radius: 999px !important;
+    text-align: center !important;
+  }
+
+  /* Action timer: small dark pill, never full-width white */
+  body.mode-game .action-timer {
+    width: auto !important;
+    max-width: 220px !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 4px 14px !important;
+    font-size: 12px !important;
+    background: rgba(6, 28, 18, 0.78) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-radius: 999px !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    box-shadow: none !important;
+  }
+
+  body.mode-game .action-timer-num {
+    color: #fff !important;
+    font-size: 14px !important;
+    min-width: 20px !important;
+  }
+
+  body.mode-game .action-timer-track {
+    background: rgba(255, 255, 255, 0.2) !important;
+  }
+
+  body.mode-game .action-timer-fill {
+    background: #f0c14a !important;
+  }
+
+  body.mode-game .action-timer-fill.urgent,
+  body.mode-game .action-timer-num.urgent {
+    color: #ffb4b4 !important;
+  }
+
+  body.mode-game .action-timer-fill.urgent {
+    background: #e2574c !important;
+  }
+
+  /* Bottom dock: centered, cohesive, glass on felt */
+  body.mode-game .action-bar {
+    left: 50% !important;
+    right: auto !important;
+    bottom: 16px !important;
+    transform: translateX(-50%) !important;
+    width: min(700px, calc(100% - 40px)) !important;
+    max-width: 700px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 12px 16px 16px !important;
+    background: linear-gradient(
+      to top,
+      rgba(4, 32, 20, 0.55) 0%,
+      rgba(4, 32, 20, 0.2) 70%,
+      rgba(4, 32, 20, 0) 100%
+    ) !important;
+    border: none !important;
+    border-radius: 18px 18px 0 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    pointer-events: auto !important;
+    z-index: 30 !important;
+  }
+
+  body.mode-game .action-bar .coach-tip {
+    position: relative !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    margin: 0 auto 4px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* Four action buttons: horizontal row, rounded, same colors */
+  body.mode-game .actions {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 10px !important;
+    grid-template-columns: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  body.mode-game .action-btn {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 150px !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    padding: 0 8px !important;
+    border-radius: 999px !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    border: none !important;
+  }
+
+  body.mode-game .btn-start {
+    flex: 0 1 auto !important;
+    max-width: none !important;
+    min-width: 200px !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    border-radius: 999px !important;
+  }
+
+  body.mode-game .quick-raises {
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  body.mode-game .quick-btn {
+    min-height: 30px !important;
+    min-width: 52px !important;
+    padding: 4px 12px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+  }
+
+  body.mode-game .raise-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  body.mode-game .raise-amount {
+    width: 88px !important;
+    border-radius: 999px !important;
+  }
+
+  body.mode-game .waiting {
+    min-height: 44px !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+    background: transparent !important;
+    border: none !important;
+    font-size: 13px !important;
+  }
+
+  /* Pot: readable dark chip on green */
+  body.mode-game .pot {
+    background: rgba(2, 22, 14, 0.88) !important;
+    border: 1px solid rgba(240, 193, 74, 0.55) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  body.mode-game .pot-label {
+    color: rgba(255, 255, 255, 0.75) !important;
+  }
+
+  body.mode-game .pot-amount {
+    color: #f5e6b8 !important;
+    text-shadow: none !important;
+  }
+
+  /* Empty board slots: clearly visible on felt */
+  body.mode-game .board .card-slot {
+    background: rgba(0, 0, 0, 0.3) !important;
+    border: 1px dashed rgba(255, 255, 255, 0.32) !important;
+  }
+
+  /* Seat plates: light text on dark glass (desktop too) */
+  body.mode-game .plate {
+    background: rgba(6, 22, 14, 0.82) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+
+  body.mode-game .player-name {
+    color: rgba(255, 255, 255, 0.95) !important;
+  }
+
+  body.mode-game .player-stack {
+    color: rgba(255, 255, 255, 0.88) !important;
+  }
+
+  body.mode-game .player-bet,
+  body.mode-game .player-action,
+  body.mode-game .hand-tag {
+    color: rgba(255, 255, 255, 0.82) !important;
+  }
+
+  body.mode-game .player-action.is-fold {
+    background: #b54a3f !important;
+    color: #fff !important;
+  }
+
+  body.mode-game .player-action.is-call {
+    background: #2f6fed !important;
+    color: #fff !important;
+  }
+
+  body.mode-game .player-action.is-raise {
+    background: #e89a1c !important;
+    color: #1a1205 !important;
+  }
+
+  body.mode-game .player-action.is-allin {
+    background: #d92b2b !important;
+    color: #fff !important;
+  }
+
+  /* Felt meta / watermark readability */
+  body.mode-game .felt-meta {
+    color: rgba(255, 255, 255, 0.4) !important;
+  }
+
+  body.mode-game .table::after {
+    color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* Stage: keep felt full-bleed, seat ring comfortable on wide screens */
+  body.mode-game .stage {
+    padding: 64px 24px 120px !important;
+  }
+
+  body.mode-game .table-wrap {
+    width: min(94%, 960px) !important;
+    max-width: 960px !important;
+    max-height: min(70vh, 560px) !important;
+  }
+
+  body.mode-game .seat.top-left {
+    left: 20% !important;
+    top: 2% !important;
+  }
+
+  body.mode-game .seat.top-right {
+    right: 20% !important;
+    top: 2% !important;
+    left: auto !important;
+  }
+
+  body.mode-game .seat.left {
+    left: 2% !important;
+    top: 46% !important;
+  }
+
+  body.mode-game .seat.right {
+    right: 2% !important;
+    top: 46% !important;
+    left: auto !important;
+  }
+
+  body.mode-game .seat.bottom-left {
+    left: 20% !important;
+    bottom: 4% !important;
+    top: auto !important;
+  }
+
+  body.mode-game .seat.bottom-right {
+    right: 20% !important;
+    bottom: 4% !important;
+    top: auto !important;
+    left: auto !important;
+  }
+
+  body.mode-game .avatar-wrap,
+  body.mode-game .avatar.avatar-letter {
+    width: 52px !important;
+    height: 52px !important;
+  }
+
+  body.mode-game .avatar-letter .avatar-initial {
+    font-size: 18px !important;
+  }
+
+  body.mode-game .seat {
+    width: 100px !important;
+  }
+
+  body.mode-game .plate {
+    max-width: 104px !important;
+  }
+
+  body.mode-game .board {
+    top: 48% !important;
+  }
+
+  body.mode-game .board .pcard,
+  body.mode-game .board .card-slot {
+    width: 44px !important;
+    height: 64px !important;
+  }
+
+  body.mode-game .pot {
+    top: 64% !important;
+  }
+
+  body.mode-game .coach-tip {
+    bottom: auto !important;
+  }
+}
+
+/* Also restyle desktop timer globally in game mode (wins earlier white rules) */
+body.mode-game .action-timer {
+  background: rgba(6, 28, 18, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 999px !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+body.mode-game .action-timer-num {
+  color: #fff !important;
+}
