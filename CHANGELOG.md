@@ -2,6 +2,13 @@
 
 All notable changes to **hin's poker**.
 
+## v8.4 — 2026-11-25
+
+### Fixed
+- Remove dark oval table chrome restored by later `!important` rules (full-bleed green felt only)
+- Desktop tools stay inside viewport
+- Toast fully visible below tools, dark pill on felt
+
 ## v8.3 — 2026-11-25
 
 ### Fixed (desktop / landscape)
