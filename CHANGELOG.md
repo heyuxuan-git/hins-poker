@@ -2,6 +2,35 @@
 
 All notable changes to **hin's poker**.
 
+## v8.5 — 2026-12-14
+
+### Added
+- **21 点（澳门娱乐场规则）** mini-game, entered from a new pill button on the home dock
+  (above 开始游戏); opens as an in-page view, back button returns to the lobby
+- Macau rules engine (`js/blackjack/engine.js`): 6-deck shoe with ~75% cut, dealer
+  stands on all 17s including soft 17, blackjack pays 3:2, insurance 2:1 with
+  even-money offer, double on any two cards and after split, split up to four hands,
+  split aces get one card only, no surrender, peek on dealer A/10
+- Solo table (1–5 AI players using basic strategy) and cross-device room play:
+  host sits as the banker/dealer, friends join as players from the invite link
+  (`#room=CODE&game=bj`) or room code; host streams per-seat state over the
+  existing WebSocket relay
+- Room protocol now carries a `game` field so a 21 点 invite cannot be joined from
+  the hold'em lobby (and vice versa)
+- Rules sheet listing the Macau house rules in-app
+
+### Changed
+- Blackjack table now laid out like a real table: oval felt with wooden rail, the dealer
+  sits at the centre, and players take their seats along the lower semicircle (positions
+  computed from the measured dealer/seat heights, re-flowed on resize). Split hands get
+  a compact card size and are clamped inside the rail so they never spill off the felt
+
+### Fixed
+- Blackjack overlay respected `[hidden]` (previously the felt layer could cover the lobby)
+- Dealer hole-card container lays out as a row; table fits short viewports without
+  clipping player hands
+- Toast starts hidden on the blackjack table
+
 ## v8.4 — 2026-11-25
 
 ### Fixed
