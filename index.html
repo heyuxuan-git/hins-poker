@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="hin's poker" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>hin's poker · 德州扑克 v8.4</title>
+  <title>hin's poker · 德州扑克 v8.5</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="css/style.css?v=v8.4" />
+  <link rel="stylesheet" href="css/style.css?v=v8.5" />
 </head>
 <body>
   <!-- Lobby: single-screen game home (no scroll) -->
@@ -23,7 +23,7 @@
         <div class="hero-badge" aria-hidden="true">H</div>
         <div class="brand-row">
           <h1 class="lobby-title">hin's poker</h1>
-          <span class="brand-ver">v8.4</span>
+          <span class="brand-ver">v8.5</span>
         </div>
       </header>
 
@@ -78,6 +78,11 @@
           <span class="dock-sub" id="dock-sub">5 AI</span>
         </div>
         <div class="dock-actions" id="dock-actions">
+          <button type="button" class="dock-pill" id="btn-blackjack">
+            <span class="dock-pill-icon" aria-hidden="true">♠</span>
+            <span>21点 · 澳门规则</span>
+            <span class="dock-pill-go" aria-hidden="true">›</span>
+          </button>
           <button type="button" class="dock-start" id="btn-solo">开始游戏</button>
           <div class="dock-room" id="dock-room" hidden>
             <button type="button" class="action-btn btn-raise" id="btn-create">创建</button>
@@ -93,7 +98,7 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">H</div>
         <div class="brand-text">
-          <div class="brand-title">hin's poker <span class="brand-ver" id="brand-ver">v8.4</span></div>
+          <div class="brand-title">hin's poker <span class="brand-ver" id="brand-ver">v8.5</span></div>
         </div>
       </div>
     </header>
@@ -181,7 +186,125 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=v8.4"></script>
+  <!-- 21点（澳门规则）— 页内切换视图 -->
+  <div class="bj" id="blackjack-app" hidden>
+    <header class="bj-bar">
+      <button type="button" class="bj-back" id="bj-back">‹ 返回</button>
+      <div class="bj-brand">
+        <span class="bj-brand-cn">21点</span>
+        <span class="bj-brand-en">BLACKJACK · MACAU</span>
+      </div>
+      <div class="bj-bar-right">
+        <button type="button" class="bj-code" id="bj-room-code" hidden>邀请</button>
+        <button type="button" class="bj-ghost" id="bj-rules-btn">规则</button>
+      </div>
+    </header>
+
+    <!-- 建桌 / 加入 -->
+    <div class="bj-setup" id="bj-setup">
+      <div class="bj-setup-card">
+        <div class="bj-tabs" role="tablist" aria-label="21点模式">
+          <button type="button" class="bj-tab is-on" id="bj-tab-solo" role="tab" aria-selected="true">单机</button>
+          <button type="button" class="bj-tab" id="bj-tab-room" role="tab" aria-selected="false">房间</button>
+        </div>
+
+        <div class="bj-pane" id="bj-pane-solo">
+          <p class="bj-hint">你坐庄家，朋友（AI）上桌下注要牌；庄家按澳门规则自动要牌。</p>
+          <div class="bj-field">
+            <span class="bj-field-label">AI 玩家</span>
+            <div class="bj-chip-row" id="bj-ai-count"></div>
+          </div>
+          <div class="bj-field">
+            <span class="bj-field-label">你的昵称</span>
+            <input type="text" id="bj-name" maxlength="12" placeholder="庄家名字" autocomplete="nickname" />
+          </div>
+          <button type="button" class="bj-primary" id="bj-start-solo">开始牌局</button>
+        </div>
+
+        <div class="bj-pane" id="bj-pane-room" hidden>
+          <p class="bj-hint">你坐庄家，朋友用邀请链接或房间码进桌当下家。</p>
+          <div class="bj-field">
+            <span class="bj-field-label">你的昵称</span>
+            <input type="text" id="bj-name-room" maxlength="12" placeholder="庄家名字" autocomplete="nickname" />
+          </div>
+          <button type="button" class="bj-primary" id="bj-create">创建房间</button>
+          <div class="bj-or"><span>或加入朋友的桌</span></div>
+          <div class="bj-join-row">
+            <input type="text" id="bj-code-input" placeholder="房间码 / 邀请链接" autocomplete="off" spellcheck="false" />
+            <button type="button" class="bj-secondary" id="bj-join">加入</button>
+          </div>
+          <div class="bj-invite" id="bj-invite" hidden>
+            <textarea id="bj-invite-link" readonly rows="2"></textarea>
+            <button type="button" class="bj-secondary" id="bj-copy-invite">复制邀请链接</button>
+          </div>
+          <details class="bj-server" id="bj-server-wrap">
+            <summary>服务器</summary>
+            <input type="url" id="bj-ws" placeholder="wss://…" spellcheck="false" autocomplete="off" />
+          </details>
+        </div>
+
+        <p class="bj-error" id="bj-error" hidden></p>
+        <p class="bj-status" id="bj-status" hidden></p>
+      </div>
+    </div>
+
+    <!-- 牌桌：椭圆台面，庄家居中、玩家沿半圆围坐 -->
+    <div class="bj-table" id="bj-table" hidden>
+      <div class="bj-felt" id="bj-felt">
+        <div class="bj-shoe" id="bj-shoe"></div>
+        <div class="bj-banner" id="bj-banner" hidden></div>
+
+        <div class="bj-dealer">
+          <div class="bj-dealer-head">
+            <span class="bj-dlabel">庄家</span>
+            <span class="bj-dtotal" id="bj-dtotal"></span>
+          </div>
+          <div class="bj-cards" id="bj-dcards"></div>
+          <div class="bj-plate bj-dplate">
+            <div class="bj-avatar" id="bj-davatar">庄</div>
+            <div class="bj-meta">
+              <div class="bj-sname" id="bj-dname">庄家</div>
+              <div class="bj-sstack" id="bj-dbank"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bj-players" id="bj-players"></div>
+      </div>
+
+      <div class="bj-log" id="bj-log"></div>
+    </div>
+
+    <footer class="bj-actions" id="bj-actions" hidden></footer>
+
+    <!-- 规则说明 -->
+    <div class="bj-sheet" id="bj-rules" hidden>
+      <div class="bj-sheet-card">
+        <div class="bj-sheet-head">
+          <h2>澳门娱乐场 · 21点规则</h2>
+          <button type="button" class="bj-ghost" id="bj-rules-close">关闭</button>
+        </div>
+        <ul class="bj-rule-list">
+          <li>6 副牌，洗牌后约 75% 处切牌，切过即重洗。</li>
+          <li>目标：手牌点数比庄家大且不超过 21；爆牌立即输。</li>
+          <li>J/Q/K 与 10 都算 10 点，A 算 1 或 11 点。</li>
+          <li>起手黑杰克（A + 10 点）赔 <b>3:2</b>；双方黑杰克和局退注。</li>
+          <li>庄家明牌 A 时可买<b>保险</b>（注码一半，赔 2:1）；持黑杰克可<b>拿赔</b>（1:1）。</li>
+          <li>庄家明牌 10 点会暗查黑杰克；查到即通吃（黑杰克除外）。</li>
+          <li>任意首两张牌可<b>加倍</b>，只补一张；分牌后仍可加倍。</li>
+          <li>点数相同的两张牌可<b>分牌</b>，最多分 3 次共 4 手。</li>
+          <li>A 只分一次，分后各补一张即停，算 21 点不算黑杰克。</li>
+          <li>庄家 16 点及以下必顶，<b>17 点及以上停牌（含软 17）</b>。</li>
+          <li>点数相同退注；不设投降。</li>
+          <li>最低下注 50，最高 5,000；输光可补码 5,000。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="toast is-gone" id="bj-toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="js/main.js?v=v8.5"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
