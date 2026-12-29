@@ -8829,3 +8829,25 @@ body.mode-game .bj .toast {
     padding: 6px 12px !important;
   }
 }
+
+/* =========================================================
+   v8.7 — Remove legacy numeric action timer pill
+   Countdown is the avatar fan only
+   ========================================================= */
+.action-timer,
+.action-timer[hidden],
+body.mode-game .action-timer,
+body.mode-game .action-timer[hidden],
+body.mode-game .action-bar .action-timer,
+body.mode-game .action-bar .action-timer[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
