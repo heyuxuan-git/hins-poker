@@ -4,7 +4,6 @@ import { evaluateHand } from './evaluator.js';
 import { NetClient, buildSeatPlan, defaultWsUrl, AVATAR_CHOICES } from './net.js';
 import { setMuted, isMuted } from './audio.js';
 import { recommendHeroAction, POKER_TERMS } from './coach.js';
-import { initBlackjack } from './blackjack/app.js';
 
 const SEAT_KEYS = ['bottom-right', 'bottom-left', 'left', 'top-left', 'top-right', 'right'];
 
@@ -1598,24 +1597,31 @@ showLobby();
 applyLobbyMode('solo');
 if (autoJoinCode) applyLobbyMode('room');
 
-/* ── 21 点（澳门规则）：首页药丸入口 + 页内视图 ── */
-const blackjack = initBlackjack({
-  getSavedName: () => lobbyNameVal(),
-  saveName,
-  saveWsUrl,
-  currentWsUrl,
-  parseJoinInput,
-  buildInviteUrl,
-  setStatusBarChrome,
-  showLobby,
-  multiplayerConnectError,
-  currentAvatar,
-});
-
-document.getElementById('btn-blackjack')?.addEventListener('click', () => {
-  blackjack.open();
-});
-
-if (autoJoinBj) {
-  window.setTimeout(() => blackjack.open({ autoJoin: autoJoinBj }), 80);
-}
+/* 21点：动态加载，失败也不影响德州「开始游戏」 */
+(async () => {
+  try {
+    const { initBlackjack } = await import('./blackjack/app.js');
+    const blackjack = initBlackjack({
+      getSavedName: () => lobbyNameVal(),
+      saveName,
+      saveWsUrl,
+      currentWsUrl,
+      parseJoinInput,
+      buildInviteUrl,
+      setStatusBarChrome,
+      showLobby,
+      multiplayerConnectError,
+      currentAvatar,
+    });
+    document.getElementById('btn-blackjack')?.addEventListener('click', () => {
+      blackjack.open();
+    });
+    if (autoJoinBj) {
+      window.setTimeout(() => blackjack.open({ autoJoin: autoJoinBj }), 80);
+    }
+  } catch (err) {
+    console.warn('[poker] blackjack module failed to load (poker still works)', err);
+    const bjBtn = document.getElementById('btn-blackjack');
+    if (bjBtn) bjBtn.hidden = true;
+  }
+})();
