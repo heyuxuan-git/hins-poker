@@ -4,6 +4,7 @@ import { evaluateHand } from './evaluator.js';
 import { NetClient, buildSeatPlan, defaultWsUrl, AVATAR_CHOICES } from './net.js';
 import { setMuted, isMuted } from './audio.js';
 import { recommendHeroAction, POKER_TERMS } from './coach.js';
+import { initBlackjack } from './blackjack/app.js';
 
 const SEAT_KEYS = ['bottom-right', 'bottom-left', 'left', 'top-left', 'top-right', 'right'];
 
@@ -1215,9 +1216,10 @@ function parseJoinInput(raw) {
   return { code: null, ws: null };
 }
 
-function buildInviteUrl(code) {
+function buildInviteUrl(code, game) {
   const origin = location.origin + location.pathname;
-  return `${origin}?ws=${encodeURIComponent(currentWsUrl())}#room=${code}`;
+  const g = game ? `&game=${encodeURIComponent(game)}` : '';
+  return `${origin}?ws=${encodeURIComponent(currentWsUrl())}#room=${code}${g}`;
 }
 
 function showInvite(code) {
@@ -1324,6 +1326,7 @@ document.getElementById('btn-copy-invite').addEventListener('click', async () =>
 
 // Prefill from URL / storage
 let autoJoinCode = null;
+let autoJoinBj = null;
 (() => {
   const q = new URLSearchParams(location.search).get('ws');
   let savedWs = null;
@@ -1348,9 +1351,15 @@ let autoJoinCode = null;
 
   const hash = location.hash || '';
   const m = hash.match(/room=([A-Z0-9]{4,8})/i);
+  const gm = hash.match(/game=([a-z]+)/i);
+  const hashGame = gm ? gm[1].toLowerCase() : '';
   if (m) {
-    autoJoinCode = m[1].toUpperCase();
-    if (lobbyCodeInput) lobbyCodeInput.value = autoJoinCode;
+    // 21点邀请：交给 21 点视图自动加入，不进德州流程
+    if (hashGame === 'bj') autoJoinBj = m[1].toUpperCase();
+    else {
+      autoJoinCode = m[1].toUpperCase();
+      if (lobbyCodeInput) lobbyCodeInput.value = autoJoinCode;
+    }
   }
 
   lobbyCodeInput?.addEventListener('change', () => {
@@ -1588,3 +1597,25 @@ initBoardSlots();
 showLobby();
 applyLobbyMode('solo');
 if (autoJoinCode) applyLobbyMode('room');
+
+/* ── 21 点（澳门规则）：首页药丸入口 + 页内视图 ── */
+const blackjack = initBlackjack({
+  getSavedName: () => lobbyNameVal(),
+  saveName,
+  saveWsUrl,
+  currentWsUrl,
+  parseJoinInput,
+  buildInviteUrl,
+  setStatusBarChrome,
+  showLobby,
+  multiplayerConnectError,
+  currentAvatar,
+});
+
+document.getElementById('btn-blackjack')?.addEventListener('click', () => {
+  blackjack.open();
+});
+
+if (autoJoinBj) {
+  window.setTimeout(() => blackjack.open({ autoJoin: autoJoinBj }), 80);
+}
