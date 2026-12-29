@@ -18,12 +18,12 @@ export class PokerGame {
     this.onUpdate = onUpdate || (() => {});
     this.heroSeat = 0;
     this.players = [
-      { id: 0, name: '你', stack: STARTING_STACK, isHero: true, isAI: false, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, seat: 'bottom-right', avatar: 'hero' },
-      { id: 1, name: '陈哥', stack: STARTING_STACK, isHero: false, isAI: true, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, seat: 'bottom-left', personality: 'tight', avatar: 'chen' },
-      { id: 2, name: '小美', stack: STARTING_STACK, isHero: false, isAI: true, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, seat: 'left', personality: 'maniac', avatar: 'mei' },
-      { id: 3, name: '老周', stack: STARTING_STACK, isHero: false, isAI: true, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, seat: 'top-left', personality: 'balanced', avatar: 'zhou' },
-      { id: 4, name: '林姐', stack: STARTING_STACK, isHero: false, isAI: true, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, seat: 'top-right', personality: 'tight', avatar: 'lin' },
-      { id: 5, name: '阿凯', stack: STARTING_STACK, isHero: false, isAI: true, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, seat: 'right', personality: 'aggressive', avatar: 'kai' },
+      { id: 0, name: '你', stack: STARTING_STACK, isHero: true, isAI: false, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, seat: 'bottom-right', avatar: 'hero', cardsOpen: false },
+      { id: 1, name: '陈哥', stack: STARTING_STACK, isHero: false, isAI: true, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, seat: 'bottom-left', personality: 'tight', avatar: 'chen', cardsOpen: false },
+      { id: 2, name: '小美', stack: STARTING_STACK, isHero: false, isAI: true, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, seat: 'left', personality: 'maniac', avatar: 'mei', cardsOpen: false },
+      { id: 3, name: '老周', stack: STARTING_STACK, isHero: false, isAI: true, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, seat: 'top-left', personality: 'balanced', avatar: 'zhou', cardsOpen: false },
+      { id: 4, name: '林姐', stack: STARTING_STACK, isHero: false, isAI: true, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, seat: 'top-right', personality: 'tight', avatar: 'lin', cardsOpen: false },
+      { id: 5, name: '阿凯', stack: STARTING_STACK, isHero: false, isAI: true, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, seat: 'right', personality: 'aggressive', avatar: 'kai', cardsOpen: false },
     ];
     this.handNumber = 0;
     this.button = 0;
@@ -65,6 +65,7 @@ export class PokerGame {
       isAI: !!d.isAI,
       isEmpty: !!d.empty,
       cards: [],
+      cardsOpen: false,
       bet: 0,
       totalBet: 0,
       folded: !!d.empty,
@@ -260,14 +261,15 @@ export class PokerGame {
         stack: p.stack,
         isHero: p.id === viewerSeat,
         isAI: !!p.isAI,
-        // Never reveal folded players' hole cards (only yourself + showdown/all-in contenders)
+        // Opened cards: always show; folded never; hero always
         cards: p.id === viewerSeat
           ? p.cards
           : p.folded
             ? []
-            : (this.phase === 'showdown' || this.showdownReveal || this.allInReveal)
+            : (p.cardsOpen || this.phase === 'showdown' || this.showdownReveal || this.allInReveal)
               ? p.cards
               : p.cards.map(() => ({ hidden: true })),
+        cardsOpen: !!p.cardsOpen,
         bet: p.bet,
         totalBet: p.totalBet,
         folded: p.folded,
@@ -359,6 +361,7 @@ export class PokerGame {
 
     for (const p of this.players) {
       p.cards = [];
+      p.cardsOpen = false;
       p.bet = 0;
       p.totalBet = 0;
       p.folded = p.stack <= 0;
@@ -583,7 +586,10 @@ export class PokerGame {
       player.bet += pay;
       player.totalBet += pay;
       this.pot += pay;
-      if (player.stack === 0) player.allIn = true;
+      if (player.stack === 0) {
+        player.allIn = true;
+        player.cardsOpen = true;
+      }
       player.acted = true;
       player.lastAction = pay === 0 ? '过牌' : `跟注 ${pay}`;
       this.lastAction = { player: player.name, type: 'call', amount: pay };
@@ -636,7 +642,10 @@ export class PokerGame {
       player.bet = target;
       player.totalBet += pay;
       this.pot += pay;
-      if (player.stack === 0) player.allIn = true;
+      if (player.stack === 0) {
+        player.allIn = true;
+        player.cardsOpen = true;
+      }
 
       if (raiseBy >= this.minRaise || player.allIn) {
         this.minRaise = Math.max(this.minRaise, raiseBy);
@@ -652,6 +661,7 @@ export class PokerGame {
       player.lastAction = player.allIn ? `全下 ${target}` : `加注到 ${target}`;
       this.lastAction = { player: player.name, type: 'raise', amount: target };
       if (player.allIn) {
+        this.openAllInPlayerCards(player);
         this.pushLog(player.name, 'allin', `全下 All-in 到 ${target} (${(target / BIG_BLIND).toFixed(1)}bb)`);
       } else {
         this.pushLog(player.name, 'raise', `加注 Raise 到 ${target} (${(target / BIG_BLIND).toFixed(1)}bb)`);
@@ -667,28 +677,42 @@ export class PokerGame {
     }
   }
 
-  /** True when an all-in is locked in and contenders should be tabled before runout. */
+  /** True when an all-in is in play and cards should be tabled before more board. */
   shouldRevealAllIn() {
     const standing = this.activePlayers();
     if (standing.length < 2) return false;
     if (!standing.some((p) => p.allIn)) return false;
-    // Reveal only when betting cannot continue normally (runout / matched all-in)
+    // Anyone still has real betting left → reveal all-in hands already, but
+    // full runout reveal happens when no one else can act.
     const canContinue = this.playersCanAct();
     return canContinue.length < 2;
   }
 
-  /** Table all remaining players' hole cards before dealing more board cards. */
+  /** Table all-in / remaining contenders' hole cards before dealing board. */
   revealAllInHands() {
     if (this.allInReveal) return false;
     const standing = this.activePlayers();
     if (!standing.length) return false;
     this.allInReveal = true;
     this.showdownReveal = true;
+    for (const p of standing) {
+      p.cardsOpen = true;
+    }
     this.currentPlayer = null;
     const names = standing.map((p) => p.name).join('、');
     this.message = `全下亮牌 · ${names}`;
     this.pushLog('牌桌', 'allin-reveal', `亮牌 ${names}`);
     this.emit();
+    return true;
+  }
+
+  /** Immediately table the hand of a player who just went all-in. */
+  openAllInPlayerCards(player) {
+    if (!player || player.cardsOpen) return false;
+    player.cardsOpen = true;
+    const name = player.name;
+    this.message = `${name} 全下 · 亮牌`;
+    this.pushLog(player.name, 'allin-reveal', `亮牌 ${player.cards.map((c) => c.rank + c.suit).join(' ')}`);
     return true;
   }
 
