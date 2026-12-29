@@ -39,6 +39,7 @@ export class PokerGame {
     this.handResults = [];
     this.message = '准备开始新一局';
     this.showdownReveal = false;
+    this.allInReveal = false;
     this.actionLog = [];
     this.fillAi = true;
   }
@@ -82,6 +83,7 @@ export class PokerGame {
     this.currentPlayer = null;
     this.winners = [];
     this.showdownReveal = false;
+    this.allInReveal = false;
     this.message = '等待入座 · 开局时空位会自动补 AI';
     this.actionDeadline = null;
     this.actionTimeoutMs = null;
@@ -190,17 +192,13 @@ export class PokerGame {
       }
       // Same completion rules as actHero — never leave hero stuck on a dead check
       if (this.isBettingComplete()) {
-        this.currentPlayer = null;
-        this.emit();
-        setTimeout(() => this.advanceStreet(), 120);
+        this.finishBettingRound();
         return;
       }
       let next = this.nextToAct(player.id);
       if (next == null || next === player.id) {
         if (this.isBettingComplete() || this.playersCanAct().length <= 1) {
-          this.currentPlayer = null;
-          this.emit();
-          setTimeout(() => this.advanceStreet(), 120);
+          this.finishBettingRound();
           return;
         }
         next = this.nextToAct(player.id);
@@ -262,12 +260,12 @@ export class PokerGame {
         stack: p.stack,
         isHero: p.id === viewerSeat,
         isAI: !!p.isAI,
-        // Never reveal folded players' hole cards (only yourself + showdown contenders)
+        // Never reveal folded players' hole cards (only yourself + showdown/all-in contenders)
         cards: p.id === viewerSeat
           ? p.cards
           : p.folded
             ? []
-            : (this.phase === 'showdown' || this.showdownReveal)
+            : (this.phase === 'showdown' || this.showdownReveal || this.allInReveal)
               ? p.cards
               : p.cards.map(() => ({ hidden: true })),
         bet: p.bet,
@@ -355,6 +353,7 @@ export class PokerGame {
     this.winners = [];
     this.handResults = [];
     this.showdownReveal = false;
+    this.allInReveal = false;
     this.phase = 'preflop';
     this.deck = shuffle(createDeck());
 
@@ -668,6 +667,31 @@ export class PokerGame {
     }
   }
 
+  /** True when an all-in is locked in and contenders should be tabled before runout. */
+  shouldRevealAllIn() {
+    const standing = this.activePlayers();
+    if (standing.length < 2) return false;
+    if (!standing.some((p) => p.allIn)) return false;
+    // Reveal only when betting cannot continue normally (runout / matched all-in)
+    const canContinue = this.playersCanAct();
+    return canContinue.length < 2;
+  }
+
+  /** Table all remaining players' hole cards before dealing more board cards. */
+  revealAllInHands() {
+    if (this.allInReveal) return false;
+    const standing = this.activePlayers();
+    if (!standing.length) return false;
+    this.allInReveal = true;
+    this.showdownReveal = true;
+    this.currentPlayer = null;
+    const names = standing.map((p) => p.name).join('、');
+    this.message = `全下亮牌 · ${names}`;
+    this.pushLog('牌桌', 'allin-reveal', `亮牌 ${names}`);
+    this.emit();
+    return true;
+  }
+
   /** Called when local hero clicks an action button */
   actHero(action) {
     if (!this.isHeroTurn()) {
@@ -696,32 +720,50 @@ export class PokerGame {
     // Decide street end / next actor BEFORE the first emit so UI never
     // freezes on a post-call "过牌" button while the engine has moved on.
     if (this.isBettingComplete()) {
-      this.currentPlayer = null;
-      this.emit();
-      this.scheduleAdvanceStreet(220);
+      this.finishBettingRound();
       return;
     }
 
     let next = this.nextToAct(this.heroSeat);
     if (next == null || next === this.heroSeat) {
       if (this.isBettingComplete() || this.playersCanAct().length <= 1) {
-        this.currentPlayer = null;
-        this.emit();
-        this.scheduleAdvanceStreet(220);
+        this.finishBettingRound();
         return;
       }
       next = this.nextToAct(this.heroSeat);
     }
     if (next == null) {
-      this.currentPlayer = null;
-      this.emit();
-      this.scheduleAdvanceStreet(120);
+      this.finishBettingRound();
       return;
     }
 
     this.currentPlayer = next;
     this.emit();
     this.scheduleRunBetting(100);
+  }
+
+  /**
+   * Betting round done: if an all-in runout, table hole cards FIRST,
+   * then advance/deal remaining board.
+   */
+  finishBettingRound() {
+    this.currentPlayer = null;
+    const revealed = this.shouldRevealAllIn() && this.revealAllInHands();
+    if (!revealed) this.emit();
+    const run = async () => {
+      // Pause so players can see tabled hole cards before the next card
+      await this.sleep(revealed ? 1000 : 200);
+      try {
+        await this.advanceStreet();
+      } catch (e) {
+        console.error('[poker] advanceStreet failed', e);
+        this.phase = 'handover';
+        this.currentPlayer = null;
+        this.message = '牌局异常，已结束本局';
+        this.emit();
+      }
+    };
+    run();
   }
 
   /** Guard against double-scheduled street advances / betting loops */
@@ -771,6 +813,10 @@ export class PokerGame {
     }
 
     this.currentPlayer = this.nextToAct(seat);
+    if (this.isBettingComplete() || this.currentPlayer == null) {
+      this.finishBettingRound();
+      return;
+    }
     setTimeout(() => {
       this.runBettingRound();
     }, 100);
@@ -793,8 +839,14 @@ export class PokerGame {
       return;
     }
 
-    // If only all-in players remain besides maybe one who already matched, run out board
+    // All-in runout: show hole cards before dealing remaining community cards
     const canContinue = this.playersCanAct();
+    const needRunout = canContinue.length < 2;
+    let revealedNow = false;
+    if (needRunout && this.shouldRevealAllIn() && !this.allInReveal) {
+      revealedNow = this.revealAllInHands();
+      if (revealedNow) await this.sleep(1000);
+    }
 
     if (this.phase === 'preflop') {
       this.phase = 'flop';
@@ -827,15 +879,25 @@ export class PokerGame {
       this.pushLog('牌桌', 'river', `河牌 River ${this.community[4].rank}${this.community[4].suit}`);
       await this.sleep(450);
     } else if (this.phase === 'river') {
+      if (!this.allInReveal && this.shouldRevealAllIn()) {
+        this.revealAllInHands();
+        await this.sleep(800);
+      }
       await this.showdown();
       return;
     }
 
-    // No more betting if fewer than 2 can act
+    // No more betting if fewer than 2 can act — run out remaining board
     if (canContinue.length < 2) {
-      // Burn remaining cards to river then showdown
+      if (!this.allInReveal && this.shouldRevealAllIn()) {
+        this.revealAllInHands();
+        await this.sleep(1000);
+      }
       while (this.community.length < 5) {
+        const idx = this.community.length;
         this.community.push(this.deck.pop());
+        if (idx === 3) this.message = `转牌 · 底池 ${this.pot}`;
+        else if (idx === 4) this.message = `河牌 · 底池 ${this.pot}`;
         this.emit();
         await this.sleep(400);
       }
