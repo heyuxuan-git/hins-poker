@@ -29,6 +29,59 @@ function handLabel(hole, community) {
   return ev?.name || '进行中';
 }
 
+/** 6-max position label relative to button (BTN/SB/BB/UTG/MP/CO). */
+function positionName(state, heroId) {
+  const players = state.players || [];
+  const n = players.length;
+  if (!n || heroId == null) return '';
+  const btn = players.findIndex((p) => p.isButton);
+  if (btn < 0) return '';
+  const rel = ((heroId - btn) % n + n) % n;
+  const map = { 0: 'BTN', 1: 'SB', 2: 'BB', 3: 'UTG', 4: 'MP', 5: 'CO' };
+  return map[rel] || '';
+}
+
+/** Simplified open-raise chart (aligned with beginner 6-max ranges). */
+function inOpenRange(hole, pos) {
+  if (!hole || hole.length < 2 || hole[0]?.hidden) return false;
+  const ranks = hole.map((c) => RANK_VALUES[c.rank]).sort((x, y) => y - x);
+  const hi = ranks[0];
+  const lo = ranks[1];
+  const suited = hole[0].suit === hole[1].suit;
+  const pair = hi === lo;
+  const minPair = { UTG: 7, MP: 5, CO: 2, BTN: 2, SB: 2, BB: 2 }[pos] ?? 7;
+  if (pair) return hi >= minPair;
+  const isSuitedAce = suited && hi === 14 && lo >= 9;
+  const isBroadway = hi >= 12 && lo >= 10;
+  const isSuitedBroadway = suited && hi >= 13 && lo >= 11;
+  const isSuitedConn = suited && hi - lo <= 2 && hi >= 8;
+  const isOffBroadway = !suited && ((hi === 14 && lo >= 12) || (hi === 13 && lo >= 12));
+  if (pos === 'UTG') {
+    return (
+      (suited && hi === 14 && lo >= 9) ||
+      isSuitedBroadway ||
+      (hi === 14 && lo >= 12 && suited) ||
+      (!suited && ((hi === 14 && lo >= 13) || (hi === 13 && lo === 12))) ||
+      (pair && hi >= 7)
+    );
+  }
+  if (pos === 'MP') {
+    return isSuitedAce || isSuitedBroadway || isOffBroadway || isSuitedConn || (hi >= 13 && lo >= 10) || (suited && hi >= 12 && lo >= 9);
+  }
+  if (pos === 'CO') {
+    return isSuitedAce || isBroadway || isSuitedConn || (suited && hi >= 11 && lo >= 8) || (hi >= 13 && lo >= 9);
+  }
+  // BTN / SB / BB: wider
+  return (
+    hi === 14 ||
+    (suited && hi >= 12) ||
+    isBroadway ||
+    isSuitedConn ||
+    (hi >= 12 && lo >= 9) ||
+    (suited && hi >= 10 && lo >= 7)
+  );
+}
+
 /**
  * @param {object} state - snapshot
  * @returns {{ action: string, reason: string, term: string } | null}
@@ -42,6 +95,8 @@ export function recommendHeroAction(state) {
   const toCall = state.toCall || 0;
   const pot = state.pot || 0;
   const community = state.community || [];
+  const heroId = hero.id ?? state.viewerSeat ?? 0;
+  const pos = positionName(state, heroId);
   const strength =
     community.length < 3
       ? preflopStrength(hero.cards)
@@ -53,6 +108,55 @@ export function recommendHeroAction(state) {
 
   const potOdds = toCall > 0 ? toCall / (pot + toCall) : 0;
   const label = handLabel(hero.cards, community);
+
+  // Preflop: position + open-range light hint (matches GTO lesson, not a solver)
+  if (community.length < 3) {
+    const canOpen = toCall <= 0;
+    const shouldOpen = inOpenRange(hero.cards, pos);
+    if (canOpen) {
+      if (shouldOpen) {
+        return {
+          action: `建议：${pos} 可开池 2–2.5bb`,
+          reason: `${pos} 翻前 · 该牌在开池范围（约${pos === 'UTG' ? '12–15' : pos === 'BTN' ? '25–35' : '15–25'}%）`,
+          term: 'Open Raise 开池 · 位置定宽紧',
+        };
+      }
+      if (pos === 'BB') {
+        return {
+          action: '建议：BB 可过牌或防守',
+          reason: `${pos} 翻前 · 已投 1bb，赔率较好，不必强开`,
+          term: 'BB Defense 大盲防守',
+        };
+      }
+      return {
+        action: `建议：${pos} 弃牌`,
+        reason: `${pos} 翻前 · 不在开池范围，前面人多时更紧`,
+        term: 'Fold 弃牌 · 位置定宽紧',
+      };
+    }
+    // Facing a raise preflop
+    const strongPreflop = strength >= 0.78;
+    const playable = strength >= 0.55 || (pos === 'BB' && strength >= 0.42);
+    if (strongPreflop) {
+      return {
+        action: `建议：${pos} 3-bet 或跟注价值`,
+        reason: `${pos} 面对加注 · 强牌可造池（约 ${(toCall / bb).toFixed(1)}bb）`,
+        term: '3-bet 再加注 · 强牌价值',
+      };
+    }
+    if (playable && (pos === 'BB' || pos === 'BTN' || pos === 'CO')) {
+      return {
+        action: `建议：${pos} 可跟注`,
+        reason: `${pos} 面对加注 · 位置/赔率允许继续看翻牌`,
+        term: 'Call 跟注 · 位置优势',
+      };
+    }
+    return {
+      action: `建议：${pos} 弃牌`,
+      reason: `${pos} 面对加注 · 牌力或位置不足，跟 ${(toCall / bb).toFixed(1)}bb 不划算`,
+      term: 'Fold 弃牌 · 面对加注要更紧',
+    };
+  }
 
   if (toCall <= 0) {
     if (strength >= 0.72) {
